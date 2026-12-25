@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random Music Generator</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(160deg, #0d141c 0%, #131f2b 50%, #1a2a38 100%);
+            color: #c9d6e3;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px;
+        }
+        .app {
+            width: 560px;
+            max-width: 94vw;
+            background: rgba(14, 22, 32, 0.92);
+            border: 1px solid rgba(90, 140, 170, 0.22);
+            border-radius: 16px;
+            padding: 26px 24px;
+            box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(60, 110, 150, 0.04);
+        }
+        h1 {
+            margin: 0 0 20px;
+            font-size: 1.35rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            text-align: center;
+            color: #8fb6cf;
+            text-shadow: 0 0 10px rgba(70, 120, 160, 0.25);
+        }
+        .field { margin-bottom: 14px; }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7a94a8;
+        }
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            border: 1px solid rgba(90, 140, 170, 0.28);
+            background: #0f1a24;
+            color: #c9d6e3;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        select:hover, select:focus, input[type="number"]:hover, input[type="number"]:focus {
+            border-color: #5a8aa8;
+            box-shadow: 0 0 0 3px rgba(90, 140, 170, 0.12);
+        }
+        input[type="number"] { -moz-appearance: textfield; }
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+        .hint {
+            font-size: 0.72rem;
+            color: #6b8498;
+            margin-top: 4px;
+            letter-spacing: 0.2px;
+        }
+        .checkbox-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 6px;
+            font-size: 0.88rem;
+            color: #a8bccf;
+        }
+        .checkbox-row input[type="checkbox"] {
+            accent-color: #5a8aa8;
+            width: 16px;
+            height: 16px;
+        }
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 11px 12px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
+            color: #e8f1f8;
+        }
+        button:active { transform: scale(0.97); }
+        #randomizeBtn {
+            background: linear-gradient(135deg, #2a5f7a, #1e4a5e);
+            box-shadow: 0 4px 14px rgba(30, 74, 94, 0.4);
+        }
+        #randomizeBtn:hover { box-shadow: 0 6px 20px rgba(42, 95, 122, 0.55); }
+        #downloadBtn {
+            background: linear-gradient(135deg, #2e6b4f, #1f4d38);
+            box-shadow: 0 4px 14px rgba(31, 77, 56, 0.4);
+        }
+        #downloadBtn:hover { box-shadow: 0 6px 20px rgba(46, 107, 79, 0.55); }
+        #midiBtn {
+            background: linear-gradient(135deg, #4a5a7a, #2e3a52);
+            box-shadow: 0 4px 14px rgba(46, 58, 82, 0.4);
+        }
+        #midiBtn:hover { box-shadow: 0 6px 20px rgba(74, 90, 122, 0.55); }
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        .status {
+            margin-top: 14px;
+            min-height: 18px;
+            font-size: 0.82rem;
+            text-align: center;
+            color: #7a94a8;
+            letter-spacing: 0.2px;
+        }
+        .status.active { color: #7fc4e0; }
+        .info {
+            margin-top: 12px;
+            padding: 10px 13px;
+            background: rgba(60, 110, 150, 0.07);
+            border-left: 3px solid #4a7a94;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            color: #93aabf;
+            line-height: 1.5;
+        }
+        details {
+            margin-top: 14px;
+            border-top: 1px solid rgba(90, 140, 170, 0.15);
+            padding-top: 12px;
+        }
+        summary {
+            cursor: pointer;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7a94a8;
+            outline: none;
+            user-select: none;
+        }
+        summary:hover { color: #9ab8cf; }
+        .advanced { margin-top: 12px; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>Random Music Generator</h1>
+
+    <div class="field">
+        <label for="styleSelect">Musical style</label>
+        <select id="styleSelect"></select>
+    </div>
+
+    <details>
+        <summary>Settings (auto-filled from style, editable)</summary>
+        <div class="advanced">
+            <div class="grid">
+                <div class="field">
+                    <label for="bpmInput">BPM</label>
+                    <input type="number" id="bpmInput" min="40" max="220" value="120">
+                </div>
+                <div class="field">
+                    <label for="barsInput">Bars</label>
+                    <input type="number" id="barsInput" min="2" max="32" value="8">
+                    <div class="hint" id="durationHint"></div>
+                </div>
+            </div>
+            <div class="grid">
+                <div class="field">
+                    <label for="scaleSelect">Scale / character</label>
+                    <select id="scaleSelect"></select>
+                </div>
+                <div class="field">
+                    <label for="rootInput">Root note (MIDI)</label>
+                    <input type="number" id="rootInput" min="36" max="72" value="48">
+                </div>
+            </div>
+            <div class="grid-3">
+                <div class="field">
+                    <label for="leadWaveSelect">Lead wave</label>
+                    <select id="leadWaveSelect">
+                        <option value="square">square</option>
+                        <option value="sine">sine</option>
+                        <option value="sawtooth">sawtooth</option>
+                        <option value="triangle">triangle</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="bassWaveSelect">Bass wave</label>
+                    <select id="bassWaveSelect">
+                        <option value="square">square</option>
+                        <option value="sine">sine</option>
+                        <option value="sawtooth">sawtooth</option>
+                        <option value="triangle">triangle</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="octaveInput">Lead octave</label>
+                    <input type="number" id="octaveInput" min="0" max="4" value="2">
+                </div>
+            </div>
+            <div class="grid">
+                <div class="field">
+                    <label for="densityInput">Lead density</label>
+                    <input type="number" id="densityInput" min="0.1" max="1" step="0.05" value="0.6">
+                </div>
+                <div class="field">
+                    <label for="bassDensityInput">Bass density</label>
+                    <input type="number" id="bassDensityInput" min="0.1" max="1" step="0.05" value="0.8">
+                </div>
+            </div>
+            <div class="checkbox-row">
+                <input type="checkbox" id="drumsCheckbox" checked>
+                <label for="drumsCheckbox" style="margin:0;text-transform:none;letter-spacing:0;font-size:0.88rem;color:#a8bccf;">Percussion</label>
+            </div>
+            <div class="checkbox-row">
+                <input type="checkbox" id="padCheckbox">
+                <label for="padCheckbox" style="margin:0;text-transform:none;letter-spacing:0;font-size:0.88rem;color:#a8bccf;">Ambient pad layer</label>
+            </div>
+            <div class="checkbox-row">
+                <input type="checkbox" id="vibratoCheckbox" checked>
+                <label for="vibratoCheckbox" style="margin:0;text-transform:none;letter-spacing:0;font-size:0.88rem;color:#a8bccf;">Vibrato on lead</label>
+            </div>
+        </div>
+    </details>
+
+    <div class="buttons">
+        <button id="randomizeBtn">Random</button>
+        <button id="downloadBtn" disabled>Download WAV</button>
+        <button id="midiBtn" disabled>Save MIDI</button>
+    </div>
+
+    <div class="status" id="status">Select a style and press Random</div>
+    <div class="info" id="info"></div>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    // ============================================================
+    //  SCALES
+    // ============================================================
+    const SCALES = {
+        minorPentatonic: { name: 'Minor pentatonic', steps: [0, 3, 5, 7, 10] },
+        majorPentatonic: { name: 'Major pentatonic', steps: [0, 2, 4, 7, 9] },
+        dorian: { name: 'Dorian', steps: [0, 2, 3, 5, 7, 9, 10] },
+        phrygian: { name: 'Phrygian', steps: [0, 1, 3, 5, 7, 8, 10] },
+        lydian: { name: 'Lydian', steps: [0, 2, 4, 6, 7, 9, 11] },
+        minorNatural: { name: 'Natural minor', steps: [0, 2, 3, 5, 7, 8, 10] },
+        harmonicMinor: { name: 'Harmonic minor', steps: [0, 2, 3, 5, 7, 8, 11] },
+        majorNatural: { name: 'Natural major', steps: [0, 2, 4, 5, 7, 9, 11] },
+        wholeTone: { name: 'Whole tone', steps: [0, 2, 4, 6, 8, 10] },
+        blues: { name: 'Blues', steps: [0, 3, 5, 6, 7, 10] },
+        mixolydian: { name: 'Mixolydian', steps: [0, 2, 4, 5, 7, 9, 10] },
+        locrian: { name: 'Locrian', steps: [0, 1, 3, 5, 6, 8, 10] }
+    };
+
+    // ============================================================
+    //  STYLES (12)
+    // ============================================================
+    const STYLES = {
+        chiptune: {
+            name: '8-bit Chiptune',
+            bpm: 140, rootMidi: 57, scale: 'minorPentatonic',
+            leadWave: 'square', bassWave: 'square',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.005, d: 0.08, s: 0.5, r: 0.08 },
+            bassADSR: { a: 0.005, d: 0.1, s: 0.7, r: 0.08 },
+            leadVolume: 0.22, bassVolume: 0.28,
+            leadPatternDensity: 0.75, bassPatternDensity: 0.85,
+            drums: { kick: true, snare: true, hat: true, kickVol: 0.35, snareVol: 0.18, hatVol: 0.1 },
+            bars: 8, bassRootOnly: true, pad: false, vibrato: false
+        },
+        spaceAmbient: {
+            name: 'Space Ambient',
+            bpm: 72, rootMidi: 48, scale: 'lydian',
+            leadWave: 'sine', bassWave: 'triangle',
+            leadOctave: 3, bassOctave: 1,
+            leadADSR: { a: 0.35, d: 0.6, s: 0.6, r: 1.2 },
+            bassADSR: { a: 0.5, d: 0.8, s: 0.7, r: 1.5 },
+            leadVolume: 0.18, bassVolume: 0.22,
+            leadPatternDensity: 0.35, bassPatternDensity: 0.55,
+            drums: { kick: false, snare: false, hat: false, kickVol: 0, snareVol: 0, hatVol: 0.04 },
+            bars: 6, bassRootOnly: false, pad: true, vibrato: true
+        },
+        retroSynth: {
+            name: 'Retro Synth',
+            bpm: 118, rootMidi: 52, scale: 'minorNatural',
+            leadWave: 'sawtooth', bassWave: 'sawtooth',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.02, d: 0.15, s: 0.6, r: 0.25 },
+            bassADSR: { a: 0.01, d: 0.18, s: 0.65, r: 0.2 },
+            leadVolume: 0.18, bassVolume: 0.26,
+            leadPatternDensity: 0.6, bassPatternDensity: 0.8,
+            drums: { kick: true, snare: true, hat: true, kickVol: 0.38, snareVol: 0.14, hatVol: 0.09 },
+            bars: 8, bassRootOnly: false, pad: false, vibrato: true
+        },
+        dungeon: {
+            name: 'Dungeon Synth',
+            bpm: 90, rootMidi: 45, scale: 'phrygian',
+            leadWave: 'triangle', bassWave: 'sawtooth',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.08, d: 0.3, s: 0.45, r: 0.6 },
+            bassADSR: { a: 0.04, d: 0.3, s: 0.6, r: 0.5 },
+            leadVolume: 0.2, bassVolume: 0.25,
+            leadPatternDensity: 0.45, bassPatternDensity: 0.7,
+            drums: { kick: true, snare: false, hat: true, kickVol: 0.3, snareVol: 0, hatVol: 0.06 },
+            bars: 8, bassRootOnly: false, pad: false, vibrato: true
+        },
+        happyMajor: {
+            name: 'Happy Major Pop',
+            bpm: 128, rootMidi: 60, scale: 'majorPentatonic',
+            leadWave: 'triangle', bassWave: 'sine',
+            leadOctave: 1, bassOctave: 1,
+            leadADSR: { a: 0.01, d: 0.12, s: 0.6, r: 0.15 },
+            bassADSR: { a: 0.01, d: 0.15, s: 0.7, r: 0.12 },
+            leadVolume: 0.22, bassVolume: 0.26,
+            leadPatternDensity: 0.7, bassPatternDensity: 0.85,
+            drums: { kick: true, snare: true, hat: true, kickVol: 0.36, snareVol: 0.14, hatVol: 0.1 },
+            bars: 8, bassRootOnly: true, pad: false, vibrato: true
+        },
+        eerie: {
+            name: 'Eerie Whole-Tone',
+            bpm: 80, rootMidi: 50, scale: 'wholeTone',
+            leadWave: 'sine', bassWave: 'triangle',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.2, d: 0.5, s: 0.5, r: 0.9 },
+            bassADSR: { a: 0.3, d: 0.6, s: 0.6, r: 1.0 },
+            leadVolume: 0.18, bassVolume: 0.22,
+            leadPatternDensity: 0.4, bassPatternDensity: 0.6,
+            drums: { kick: false, snare: false, hat: true, kickVol: 0, snareVol: 0, hatVol: 0.05 },
+            bars: 6, bassRootOnly: false, pad: true, vibrato: true
+        },
+        synthwave: {
+            name: 'Synthwave',
+            bpm: 108, rootMidi: 50, scale: 'minorNatural',
+            leadWave: 'sawtooth', bassWave: 'sawtooth',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.03, d: 0.2, s: 0.55, r: 0.4 },
+            bassADSR: { a: 0.02, d: 0.2, s: 0.7, r: 0.3 },
+            leadVolume: 0.2, bassVolume: 0.3,
+            leadPatternDensity: 0.55, bassPatternDensity: 0.85,
+            drums: { kick: true, snare: true, hat: true, kickVol: 0.42, snareVol: 0.16, hatVol: 0.11 },
+            bars: 8, bassRootOnly: false, pad: true, vibrato: true
+        },
+        trance: {
+            name: 'Trance',
+            bpm: 138, rootMidi: 54, scale: 'harmonicMinor',
+            leadWave: 'sawtooth', bassWave: 'square',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.01, d: 0.1, s: 0.65, r: 0.2 },
+            bassADSR: { a: 0.005, d: 0.12, s: 0.75, r: 0.15 },
+            leadVolume: 0.16, bassVolume: 0.3,
+            leadPatternDensity: 0.7, bassPatternDensity: 0.9,
+            drums: { kick: true, snare: true, hat: true, kickVol: 0.44, snareVol: 0.13, hatVol: 0.12 },
+            bars: 8, bassRootOnly: true, pad: true, vibrato: true
+        },
+        lofi: {
+            name: 'Lo-Fi Chill',
+            bpm: 82, rootMidi: 55, scale: 'dorian',
+            leadWave: 'triangle', bassWave: 'sine',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.06, d: 0.25, s: 0.5, r: 0.5 },
+            bassADSR: { a: 0.05, d: 0.3, s: 0.6, r: 0.4 },
+            leadVolume: 0.18, bassVolume: 0.24,
+            leadPatternDensity: 0.45, bassPatternDensity: 0.7,
+            drums: { kick: true, snare: true, hat: true, kickVol: 0.28, snareVol: 0.1, hatVol: 0.07 },
+            bars: 8, bassRootOnly: false, pad: true, vibrato: true
+        },
+        epic: {
+            name: 'Epic Orchestral',
+            bpm: 96, rootMidi: 43, scale: 'minorNatural',
+            leadWave: 'triangle', bassWave: 'sawtooth',
+            leadOctave: 3, bassOctave: 1,
+            leadADSR: { a: 0.15, d: 0.4, s: 0.55, r: 0.8 },
+            bassADSR: { a: 0.1, d: 0.4, s: 0.65, r: 0.7 },
+            leadVolume: 0.17, bassVolume: 0.28,
+            leadPatternDensity: 0.5, bassPatternDensity: 0.75,
+            drums: { kick: true, snare: true, hat: false, kickVol: 0.34, snareVol: 0.12, hatVol: 0 },
+            bars: 8, bassRootOnly: false, pad: true, vibrato: true
+        },
+        funk: {
+            name: 'Funk Groove',
+            bpm: 104, rootMidi: 52, scale: 'blues',
+            leadWave: 'square', bassWave: 'sawtooth',
+            leadOctave: 2, bassOctave: 1,
+            leadADSR: { a: 0.005, d: 0.1, s: 0.45, r: 0.1 },
+            bassADSR: { a: 0.005, d: 0.12, s: 0.6, r: 0.12 },
+            leadVolume: 0.2, bassVolume: 0.32,
+            leadPatternDensity: 0.8, bassPatternDensity: 0.95,
+            drums: { kick: true, snare: true, hat: true, kickVol: 0.38, snareVol: 0.15, hatVol: 0.11 },
+            bars: 8, bassRootOnly: false, pad: false, vibrato: false
+        },
+        meditative: {
+            name: 'Meditative Drone',
+            bpm: 60, rootMidi: 45, scale: 'majorPentatonic',
+            leadWave: 'sine', bassWave: 'triangle',
+            leadOctave: 3, bassOctave: 1,
+            leadADSR: { a: 0.6, d: 0.8, s: 0.7, r: 1.6 },
+            bassADSR: { a: 0.7, d: 0.9, s: 0.75, r: 1.8 },
+            leadVolume: 0.16, bassVolume: 0.22,
+            leadPatternDensity: 0.25, bassPatternDensity: 0.5,
+            drums: { kick: false, snare: false, hat: false, kickVol: 0, snareVol: 0, hatVol: 0.03 },
+            bars: 6, bassRootOnly: false, pad: true, vibrato: true
+        }
+    };
+
+    // ============================================================
+    //  AUDIO
+    // ============================================================
+    let audioCtx = null;
+    let currentBuffer = null;
+    let currentStructure = null; // { bpm, bars, melody, bass, drums }
+    let currentSource = null;
+
+    function getAudioContext() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+
+    function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+    function rand(min, max) { return Math.random() * (max - min) + min; }
+    function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function chance(p) { return Math.random() < p; }
+
+    // ============================================================
+    //  GENERATION
+    // ============================================================
+    async function generateTrack(styleKey, overrides) {
+        const style = STYLES[styleKey];
+        if (!style) throw new Error('Unknown style: ' + styleKey);
+
+        const ctx = getAudioContext();
+        const sr = ctx.sampleRate;
+
+        const bpm = overrides.bpm;
+        const bars = overrides.bars;
+        const scaleKey = overrides.scale;
+        const rootMidi = overrides.rootMidi;
+        const leadWave = overrides.leadWave;
+        const bassWave = overrides.bassWave;
+        const leadOctave = overrides.leadOctave;
+        const leadDensity = overrides.leadDensity;
+        const bassDensity = overrides.bassDensity;
+        const drumsOn = overrides.drums;
+        const padOn = overrides.pad;
+        const vibratoOn = overrides.vibrato;
+
+        const beatDur = 60 / bpm;
+        const barDur = beatDur * 4;
+        const totalDur = bars * barDur + 2.5;
+
+        const offline = new OfflineAudioContext(2, Math.ceil(totalDur * sr), sr);
+
+        const scale = SCALES[scaleKey].steps;
+        const root = rootMidi;
+
+        const stepDur = beatDur / 4;
+        const stepsPerBar = 16;
+        const totalSteps = bars * stepsPerBar;
+
+        // --- Melody ---
+        const melodySteps = [];
+        let currentDegree = randInt(0, scale.length - 1);
+        for (let i = 0; i < totalSteps; i++) {
+            const isBarStart = (i % stepsPerBar === 0);
+            if (isBarStart && chance(0.5)) {
+                currentDegree = 0;
+            } else {
+                const move = randInt(-2, 2);
+                currentDegree = Math.max(0, Math.min(scale.length - 1, currentDegree + move));
+            }
+            if (chance(leadDensity)) {
+                let octaveJump = 0;
+                if (chance(0.12)) octaveJump = 12;
+                const midi = root + leadOctave * 12 + scale[currentDegree] + octaveJump;
+                melodySteps.push({ step: i, midi: midi, dur: stepDur * rand(0.7, 1.4) });
+            }
+        }
+
+        // --- Bass ---
+        const bassSteps = [];
+        let bassDegree = 0;
+        for (let i = 0; i < totalSteps; i++) {
+            const isBarStart = (i % stepsPerBar === 0);
+            const isQuarter = (i % 4 === 0);
+            const isEighth = (i % 2 === 0);
+            let play = false;
+            if (isBarStart && chance(bassDensity)) play = true;
+            else if (style.bassRootOnly && isQuarter && chance(bassDensity * 0.6)) play = true;
+            else if (!style.bassRootOnly && isEighth && chance(bassDensity * 0.35)) play = true;
+
+            if (play) {
+                if (isBarStart) bassDegree = 0;
+                else if (chance(0.25)) bassDegree = randInt(0, Math.min(2, scale.length - 1));
+                const midi = root + style.bassOctave * 12 + scale[bassDegree];
+                bassSteps.push({ step: i, midi: midi, dur: stepDur * (isBarStart ? 3.5 : 1.8) });
+            }
+        }
+
+        // --- Drums (store events for MIDI too) ---
+        const drumEvents = [];
+        if (drumsOn && (style.drums.kick || style.drums.snare || style.drums.hat)) {
+            for (let step = 0; step < totalSteps; step++) {
+                const pos = step % stepsPerBar;
+                if (style.drums.kick && (pos === 0 || pos === 8 || (pos === 6 && chance(0.3)))) {
+                    drumEvents.push({ step: step, type: 'kick' });
+                }
+                if (style.drums.snare && (pos === 4 || pos === 12)) {
+                    drumEvents.push({ step: step, type: 'snare' });
+                }
+                if (style.drums.hat && (pos % 2 === 0) && chance(0.85)) {
+                    drumEvents.push({ step: step, type: 'hat' });
+                }
+            }
+        }
+
+        // --- Master ---
+        const masterGain = offline.createGain();
+        masterGain.gain.value = 1.0;
+        masterGain.connect(offline.destination);
+
+        const masterFilter = offline.createBiquadFilter();
+        masterFilter.type = 'lowpass';
+        masterFilter.frequency.value = styleKey === 'chiptune' ? 8000 : 6000;
+        masterFilter.Q.value = 0.7;
+        masterFilter.connect(masterGain);
+
+        // --- Lead ---
+        const leadGain = offline.createGain();
+        leadGain.gain.value = style.leadVolume;
+        leadGain.connect(masterFilter);
+
+        if (padOn) {
+            const delay = offline.createDelay(1.0);
+            delay.delayTime.value = beatDur * 0.75;
+            const feedback = offline.createGain();
+            feedback.gain.value = 0.35;
+            const wet = offline.createGain();
+            wet.gain.value = 0.4;
+            leadGain.connect(delay);
+            delay.connect(feedback);
+            feedback.connect(delay);
+            delay.connect(wet);
+            wet.connect(masterFilter);
+        }
+
+        melodySteps.forEach(note => {
+            const t = note.step * stepDur;
+            const freq = midiToFreq(note.midi);
+            const osc = offline.createOscillator();
+            osc.type = leadWave;
+            osc.frequency.value = freq;
+
+            if (vibratoOn) {
+                const lfo = offline.createOscillator();
+                lfo.frequency.value = rand(4, 6);
+                const lfoGain = offline.createGain();
+                lfoGain.gain.value = freq * 0.008;
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                lfo.start(t);
+                lfo.stop(t + note.dur + style.leadADSR.r + 0.1);
+            }
+
+            const g = offline.createGain();
+            const adsr = style.leadADSR;
+            const sustainLevel = style.leadVolume * adsr.s;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(style.leadVolume, t + adsr.a);
+            g.gain.linearRampToValueAtTime(sustainLevel, t + adsr.a + adsr.d);
+            const noteEnd = t + note.dur;
+            g.gain.setValueAtTime(sustainLevel, Math.max(t + adsr.a + adsr.d, noteEnd));
+            g.gain.linearRampToValueAtTime(0.0001, noteEnd + adsr.r);
+
+            osc.connect(g);
+            g.connect(leadGain);
+            osc.start(t);
+            osc.stop(noteEnd + adsr.r + 0.05);
+        });
+
+        // --- Bass ---
+        const bassGain = offline.createGain();
+        bassGain.gain.value = style.bassVolume;
+        bassGain.connect(masterFilter);
+
+        bassSteps.forEach(note => {
+            const t = note.step * stepDur;
+            const freq = midiToFreq(note.midi);
+            const osc = offline.createOscillator();
+            osc.type = bassWave;
+            osc.frequency.value = freq;
+
+            const g = offline.createGain();
+            const adsr = style.bassADSR;
+            const sustainLevel = style.bassVolume * adsr.s;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.linearRampToValueAtTime(style.bassVolume, t + adsr.a);
+            g.gain.linearRampToValueAtTime(sustainLevel, t + adsr.a + adsr.d);
+            const noteEnd = t + note.dur;
+            g.gain.setValueAtTime(sustainLevel, Math.max(t + adsr.a + adsr.d, noteEnd));
+            g.gain.linearRampToValueAtTime(0.0001, noteEnd + adsr.r);
+
+            osc.connect(g);
+            g.connect(bassGain);
+            osc.start(t);
+            osc.stop(noteEnd + adsr.r + 0.05);
+        });
+
+        // --- Percussion rendering ---
+        if (drumEvents.length > 0) {
+            const drumGain = offline.createGain();
+            drumGain.gain.value = 1.0;
+            drumGain.connect(masterFilter);
+
+            const noiseLen = Math.floor(sr * 0.3);
+            const noiseBuffer = offline.createBuffer(1, noiseLen, sr);
+            const noiseData = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < noiseLen; i++) noiseData[i] = Math.random() * 2 - 1;
+
+            drumEvents.forEach(ev => {
+                const t = ev.step * stepDur;
+                if (ev.type === 'kick') {
+                    const osc = offline.createOscillator();
+                    osc.type = 'sine';
+                    const g = offline.createGain();
+                    osc.frequency.setValueAtTime(150, t);
+                    osc.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+                    g.gain.setValueAtTime(style.drums.kickVol, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+                    osc.connect(g);
+                    g.connect(drumGain);
+                    osc.start(t);
+                    osc.stop(t + 0.2);
+                } else if (ev.type === 'snare') {
+                    const src = offline.createBufferSource();
+                    src.buffer = noiseBuffer;
+                    const g = offline.createGain();
+                    const filt = offline.createBiquadFilter();
+                    filt.type = 'bandpass';
+                    filt.frequency.value = 1800;
+                    filt.Q.value = 0.8;
+                    g.gain.setValueAtTime(style.drums.snareVol, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+                    src.connect(filt);
+                    filt.connect(g);
+                    g.connect(drumGain);
+                    src.start(t);
+                    src.stop(t + 0.15);
+                } else if (ev.type === 'hat') {
+                    const src = offline.createBufferSource();
+                    src.buffer = noiseBuffer;
+                    const g = offline.createGain();
+                    const filt = offline.createBiquadFilter();
+                    filt.type = 'highpass';
+                    filt.frequency.value = 7000;
+                    g.gain.setValueAtTime(style.drums.hatVol, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+                    src.connect(filt);
+                    filt.connect(g);
+                    g.connect(drumGain);
+                    src.start(t);
+                    src.stop(t + 0.06);
+                }
+            });
+        }
+
+        // --- Pad ---
+        if (padOn) {
+            const padGain = offline.createGain();
+            padGain.gain.value = 0.12;
+            padGain.connect(masterFilter);
+
+            const padNotes = [0, 2, 4].map(deg => {
+                const idx = Math.min(deg, scale.length - 1);
+                return root + style.bassOctave * 12 + scale[idx];
+            });
+
+            padNotes.forEach(midi => {
+                const osc = offline.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.value = midiToFreq(midi);
+                const g = offline.createGain();
+                const t0 = 0;
+                const t1 = totalDur - 0.5;
+                g.gain.setValueAtTime(0.0001, t0);
+                g.gain.linearRampToValueAtTime(0.12, t0 + 1.5);
+                g.gain.setValueAtTime(0.12, t1 - 1.5);
+                g.gain.linearRampToValueAtTime(0.0001, t1);
+                osc.connect(g);
+                g.connect(padGain);
+                osc.start(t0);
+                osc.stop(t1 + 0.1);
+            });
+        }
+
+        const rendered = await offline.startRendering();
+
+        const structure = {
+            bpm: bpm,
+            bars: bars,
+            stepsPerBar: stepsPerBar,
+            stepDur: stepDur,
+            melody: melodySteps,
+            bass: bassSteps,
+            drums: drumEvents
+        };
+
+        return { buffer: rendered, structure: structure };
+    }
+
+    // ============================================================
+    //  MIDI WRITER (Standard MIDI File, Type 1)
+    // ============================================================
+    function writeMidi(structure, styleKey) {
+        const PPQ = 480; // pulses per quarter note
+        const bpm = structure.bpm;
+        const mpqn = Math.round(60000000 / bpm); // microseconds per quarter
+
+        // Steps are 16th notes => ticks per step = PPQ / 4
+        const ticksPerStep = PPQ / 4;
+        const absTicks = (step) => Math.round(step * ticksPerStep);
+        const durTicks = (dur) => Math.max(1, Math.round(dur / structure.stepDur * ticksPerStep));
+
+        // Helper: variable-length quantity
+        function vlq(value) {
+            const bytes = [];
+            bytes.unshift(value & 0x7F);
+            value >>= 7;
+            while (value > 0) {
+                bytes.unshift((value & 0x7F) | 0x80);
+                value >>= 7;
+            }
+            return bytes;
+        }
+
+        // Build a track from list of absolute-time events
+        // events: { tick, bytes: [...] }
+        function buildTrack(events) {
+            events.sort((a, b) => a.tick - b.tick);
+            const data = [];
+            let lastTick = 0;
+            for (const ev of events) {
+                const delta = ev.tick - lastTick;
+                const vlqBytes = vlq(delta);
+                for (const b of vlqBytes) data.push(b);
+                for (const b of ev.bytes) data.push(b);
+                lastTick = ev.tick;
+            }
+            // End of track
+            const endVlq = vlq(0);
+            for (const b of endVlq) data.push(b);
+            data.push(0xFF, 0x2F, 0x00);
+
+            const len = data.length;
+            const header = [
+                0x4D, 0x54, 0x72, 0x6B, // "MTrk"
+                (len >> 24) & 0xFF,
+                (len >> 16) & 0xFF,
+                (len >> 8) & 0xFF,
+                len & 0xFF
+            ];
+            return header.concat(data);
+        }
+
+        // Track 0: tempo + time signature
+        const metaEvents = [];
+        // Time signature: 4/4
+        metaEvents.push({
+            tick: 0,
+            bytes: [0xFF, 0x58, 0x04, 0x04, 0x02, 0x18, 0x08]
+        });
+        // Tempo
+        metaEvents.push({
+            tick: 0,
+            bytes: [
+                0xFF, 0x51, 0x03,
+                (mpqn >> 16) & 0xFF,
+                (mpqn >> 8) & 0xFF,
+                mpqn & 0xFF
+            ]
+        });
+        // Track name
+        const trackName = 'Conductor';
+        metaEvents.push({
+            tick: 0,
+            bytes: [0xFF, 0x03, trackName.length].concat(
+                Array.from(trackName).map(c => c.charCodeAt(0))
+            )
+        });
+
+        const track0 = buildTrack(metaEvents);
+
+        // Track 1: melody
+        const melodyEvents = [];
+        // Program change: 0 = Acoustic Grand Piano; use 81 (Lead 2 sawtooth) for synths
+        const leadProgram = 81;
+        melodyEvents.push({ tick: 0, bytes: [0xC0, leadProgram] });
+        melodyEvents.push({
+            tick: 0,
+            bytes: [0xFF, 0x03, 4, 0x4C, 0x65, 0x61, 0x64] // "Lead"
+        });
+        structure.melody.forEach(note => {
+            const startTick = absTicks(note.step);
+            const d = durTicks(note.dur);
+            const midiNote = Math.max(0, Math.min(127, Math.round(note.midi)));
+            const vel = 100;
+            melodyEvents.push({ tick: startTick, bytes: [0x90, midiNote, vel] });
+            melodyEvents.push({ tick: startTick + d, bytes: [0x80, midiNote, 0] });
+        });
+        const track1 = buildTrack(melodyEvents);
+
+        // Track 2: bass
+        const bassEvents = [];
+        const bassProgram = 38; // Synth Bass 1
+        bassEvents.push({ tick: 0, bytes: [0xC1, bassProgram] });
+        bassEvents.push({
+            tick: 0,
+            bytes: [0xFF, 0x03, 4, 0x42, 0x61, 0x73, 0x73] // "Bass"
+        });
+        structure.bass.forEach(note => {
+            const startTick = absTicks(note.step);
+            const d = durTicks(note.dur);
+            const midiNote = Math.max(0, Math.min(127, Math.round(note.midi)));
+            const vel = 100;
+            bassEvents.push({ tick: startTick, bytes: [0x91, midiNote, vel] });
+            bassEvents.push({ tick: startTick + d, bytes: [0x81, midiNote, 0] });
+        });
+        const track2 = buildTrack(bassEvents);
+
+        // Track 3: drums (channel 10 = 0x99/0x89)
+        const drumEvents = [];
+        drumEvents.push({
+            tick: 0,
+            bytes: [0xFF, 0x03, 5, 0x44, 0x72, 0x75, 0x6D, 0x73] // "Drums"
+        });
+        // General MIDI percussion notes:
+        // Kick = 36, Snare = 38, Closed Hi-Hat = 42
+        structure.drums.forEach(ev => {
+            const t = absTicks(ev.step);
+            let note = 36;
+            let vel = 100;
+            if (ev.type === 'kick') { note = 36; vel = 110; }
+            else if (ev.type === 'snare') { note = 38; vel = 95; }
+            else if (ev.type === 'hat') { note = 42; vel = 80; }
+            drumEvents.push({ tick: t, bytes: [0x99, note, vel] });
+            drumEvents.push({ tick: t + 30, bytes: [0x89, note, 0] });
+        });
+        const track3 = buildTrack(drumEvents);
+
+        // Header chunk
+        const numTracks = 4;
+        const header = [
+            0x4D, 0x54, 0x68, 0x64, // "MThd"
+            0x00, 0x00, 0x00, 0x06, // length = 6
+            0x00, 0x01,             // format 1
+            (numTracks >> 8) & 0xFF, numTracks & 0xFF,
+            (PPQ >> 8) & 0xFF, PPQ & 0xFF
+        ];
+
+        const all = header
+            .concat(track0)
+            .concat(track1)
+            .concat(track2)
+            .concat(track3);
+
+        return new Blob([new Uint8Array(all)], { type: 'audio/midi' });
+    }
+
+    function downloadMidi(structure, filename) {
+        const blob = writeMidi(structure);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ============================================================
+    //  PLAYBACK
+    // ============================================================
+    function playBuffer(buffer) {
+        const ctx = getAudioContext();
+        if (currentSource) {
+            try { currentSource.stop(); } catch (e) {}
+            currentSource = null;
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(ctx.destination);
+        src.start();
+        currentSource = src;
+
+        src.onended = () => {
+            if (currentSource === src) {
+                currentSource = null;
+                updateStatus('Playback finished', false);
+            }
+        };
+    }
+
+    // ============================================================
+    //  WAV
+    // ============================================================
+    function audioBufferToWav(buffer) {
+        const numChannels = buffer.numberOfChannels;
+        const sampleRate = buffer.sampleRate;
+        const length = buffer.length;
+        const bytesPerSample = 2;
+        const blockAlign = numChannels * bytesPerSample;
+        const byteRate = sampleRate * blockAlign;
+        const dataSize = length * blockAlign;
+        const bufferSize = 44 + dataSize;
+        const arrayBuffer = new ArrayBuffer(bufferSize);
+        const view = new DataView(arrayBuffer);
+
+        function writeString(offset, str) {
+            for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+        }
+
+        writeString(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeString(8, 'WAVE');
+        writeString(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, byteRate, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeString(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const channels = [];
+        for (let ch = 0; ch < numChannels; ch++) channels.push(buffer.getChannelData(ch));
+
+        let offset = 44;
+        for (let i = 0; i < length; i++) {
+            for (let ch = 0; ch < numChannels; ch++) {
+                let sample = channels[ch][i];
+                sample = Math.max(-1, Math.min(1, sample));
+                view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+                offset += 2;
+            }
+        }
+        return new Blob([arrayBuffer], { type: 'audio/wav' });
+    }
+
+    function downloadWav(buffer, filename) {
+        const blob = audioBufferToWav(buffer);
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // ============================================================
+    //  UI
+    // ============================================================
+    const styleSelect = document.getElementById('styleSelect');
+    const scaleSelect = document.getElementById('scaleSelect');
+    const bpmInput = document.getElementById('bpmInput');
+    const barsInput = document.getElementById('barsInput');
+    const rootInput = document.getElementById('rootInput');
+    const leadWaveSelect = document.getElementById('leadWaveSelect');
+    const bassWaveSelect = document.getElementById('bassWaveSelect');
+    const octaveInput = document.getElementById('octaveInput');
+    const densityInput = document.getElementById('densityInput');
+    const bassDensityInput = document.getElementById('bassDensityInput');
+    const drumsCheckbox = document.getElementById('drumsCheckbox');
+    const padCheckbox = document.getElementById('padCheckbox');
+    const vibratoCheckbox = document.getElementById('vibratoCheckbox');
+    const randomizeBtn = document.getElementById('randomizeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const midiBtn = document.getElementById('midiBtn');
+    const statusEl = document.getElementById('status');
+    const infoEl = document.getElementById('info');
+    const durationHint = document.getElementById('durationHint');
+
+    Object.keys(STYLES).forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = STYLES[key].name;
+        styleSelect.appendChild(opt);
+    });
+
+    Object.keys(SCALES).forEach(key => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = SCALES[key].name;
+        scaleSelect.appendChild(opt);
+    });
+
+    function updateStatus(text, active) {
+        statusEl.textContent = text;
+        statusEl.classList.toggle('active', !!active);
+    }
+
+    function updateDurationHint() {
+        const bpm = Math.max(40, Math.min(220, parseFloat(bpmInput.value) || 120));
+        const bars = Math.max(2, Math.min(32, parseInt(barsInput.value) || 8));
+        const seconds = bars * 4 * (60 / bpm);
+        durationHint.textContent =
+            bars + ' bars \u2248 ' + seconds.toFixed(1) + ' s at ' + bpm + ' BPM';
+    }
+
+    function updateInfo(styleKey) {
+        const s = STYLES[styleKey];
+        const bpm = Math.max(40, Math.min(220, parseFloat(bpmInput.value) || 120));
+        const bars = Math.max(2, Math.min(32, parseInt(barsInput.value) || 8));
+        const seconds = bars * 4 * (60 / bpm);
+        infoEl.innerHTML =
+            '<b>Style:</b> ' + s.name + ' &nbsp;|&nbsp; ' +
+            '<b>BPM:</b> ' + bpm + ' &nbsp;|&nbsp; ' +
+            '<b>Bars:</b> ' + bars + ' (\u2248 ' + seconds.toFixed(1) + ' s) &nbsp;|&nbsp; ' +
+            '<b>Scale:</b> ' + SCALES[scaleSelect.value].name + ' &nbsp;|&nbsp; ' +
+            '<b>Wave:</b> ' + leadWaveSelect.value + ' / ' + bassWaveSelect.value;
+    }
+
+    function applyStyleToControls(styleKey) {
+        const s = STYLES[styleKey];
+        bpmInput.value = s.bpm;
+        barsInput.value = s.bars;
+        scaleSelect.value = s.scale;
+        rootInput.value = s.rootMidi;
+        leadWaveSelect.value = s.leadWave;
+        bassWaveSelect.value = s.bassWave;
+        octaveInput.value = s.leadOctave;
+        densityInput.value = s.leadPatternDensity;
+        bassDensityInput.value = s.bassPatternDensity;
+        drumsCheckbox.checked = s.drums.kick || s.drums.snare || s.drums.hat;
+        padCheckbox.checked = !!s.pad;
+        vibratoCheckbox.checked = !!s.vibrato;
+        updateDurationHint();
+        updateInfo(styleKey);
+    }
+
+    styleSelect.addEventListener('change', () => {
+        applyStyleToControls(styleSelect.value);
+    });
+
+    [bpmInput, barsInput, scaleSelect, rootInput, leadWaveSelect, bassWaveSelect,
+     octaveInput, densityInput, bassDensityInput, drumsCheckbox, padCheckbox, vibratoCheckbox]
+        .forEach(el => el.addEventListener('change', () => {
+            updateDurationHint();
+            updateInfo(styleSelect.value);
+        }));
+
+    randomizeBtn.addEventListener('click', async () => {
+        const styleKey = styleSelect.value;
+        randomizeBtn.disabled = true;
+        downloadBtn.disabled = true;
+        midiBtn.disabled = true;
+        updateStatus('Generating track...', true);
+        await new Promise(r => setTimeout(r, 30));
+
+        try {
+            const overrides = {
+                bpm: Math.max(40, Math.min(220, parseInt(bpmInput.value) || 120)),
+                bars: Math.max(2, Math.min(32, parseInt(barsInput.value) || 8)),
+                scale: scaleSelect.value,
+                rootMidi: Math.max(36, Math.min(72, parseInt(rootInput.value) || 48)),
+                leadWave: leadWaveSelect.value,
+                bassWave: bassWaveSelect.value,
+                leadOctave: Math.max(0, Math.min(4, parseInt(octaveInput.value) || 2)),
+                leadDensity: Math.max(0.1, Math.min(1, parseFloat(densityInput.value) || 0.6)),
+                bassDensity: Math.max(0.1, Math.min(1, parseFloat(bassDensityInput.value) || 0.8)),
+                drums: drumsCheckbox.checked,
+                pad: padCheckbox.checked,
+                vibrato: vibratoCheckbox.checked
+            };
+
+            if (chance(0.5)) overrides.rootMidi += randInt(-2, 2);
+            if (chance(0.3)) overrides.bpm += randInt(-4, 4);
+
+            const result = await generateTrack(styleKey, overrides);
+            currentBuffer = result.buffer;
+            currentStructure = result.structure;
+            playBuffer(currentBuffer);
+            updateStatus('Playing: ' + STYLES[styleKey].name, true);
+            updateInfo(styleKey);
+            downloadBtn.disabled = false;
+            midiBtn.disabled = false;
+        } catch (err) {
+            console.error(err);
+            updateStatus('Error: ' + err.message, false);
+        } finally {
+            randomizeBtn.disabled = false;
+        }
+    });
+
+    downloadBtn.addEventListener('click', () => {
+        if (!currentBuffer) return;
+        const styleKey = styleSelect.value;
+        const styleName = STYLES[styleKey].name.replace(/\s+/g, '_');
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        downloadWav(currentBuffer, 'random_' + styleName + '_' + timestamp + '.wav');
+        updateStatus('WAV downloaded', true);
+    });
+
+    midiBtn.addEventListener('click', () => {
+        if (!currentStructure) return;
+        const styleKey = styleSelect.value;
+        const styleName = STYLES[styleKey].name.replace(/\s+/g, '_');
+        const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+        downloadMidi(currentStructure, 'random_' + styleName + '_' + timestamp + '.mid');
+        updateStatus('MIDI saved', true);
+    });
+
+    applyStyleToControls(styleSelect.value);
+})();
+</script>
+</body>
+</html>
